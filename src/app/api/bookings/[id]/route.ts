@@ -25,14 +25,15 @@ const bookingUpdateSchema = z.object({
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const supabase = await createClient();
+    const { id } = await params;
     const { data, error } = await supabase
       .from("bookings")
       .select("*, customers(*), services(*), packages(*)")
-      .eq("id", params.id)
+      .eq("id", id)
       .single();
 
     if (error) throw error;
@@ -45,18 +46,19 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const supabase = await createClient();
     const body = await request.json();
+    const { id } = await params;
 
     const validatedData = bookingUpdateSchema.parse(body);
 
     const { data, error } = await (supabase as any)
       .from("bookings")
       .update(validatedData)
-      .eq("id", params.id)
+      .eq("id", id)
       .select()
       .single();
 
@@ -73,11 +75,12 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const supabase = await createClient();
-    const { error } = await supabase.from("bookings").delete().eq("id", params.id);
+    const { id } = await params;
+    const { error } = await supabase.from("bookings").delete().eq("id", id);
 
     if (error) throw error;
 

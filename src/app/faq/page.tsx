@@ -1,3 +1,5 @@
+"use client";
+
 import { HelpCircle, ChevronDown, Calendar, Camera, Users } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

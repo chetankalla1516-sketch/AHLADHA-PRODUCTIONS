@@ -60,7 +60,6 @@ const contactItems = [
 ];
 
 export default function ContactPage() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -70,38 +69,11 @@ export default function ContactPage() {
     message: "",
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const res = await fetch("/api/notifications/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: "hello@ahladhaproductions.com",
-          subject: `New Contact Form Submission from ${formData.name}`,
-          text: `
-Name: ${formData.name}
-Email: ${formData.email}
-Phone: ${formData.phone}
-Service of Interest: ${formData.service || "Not specified"}
-Message: ${formData.message}
-          `,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to send message");
-      }
-
-      setIsSubmitted(true);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to send message. Please try again or email us directly at hello@ahladhaproductions.com");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const mailtoLink = `mailto:hello@ahladhaproductions.com?subject=New Contact from ${formData.name}&body=Name: ${formData.name}%0AEmail: ${formData.email}%0APhone: ${formData.phone}%0AService: ${formData.service || "Not specified"}%0A%0AMessage: ${formData.message}`;
+    window.location.href = mailtoLink;
+    setIsSubmitted(true);
   };
 
   if (isSubmitted) {
@@ -125,8 +97,10 @@ Message: ${formData.message}
               >
                 <span className="text-green-600 text-2xl">✓</span>
               </motion.div>
-              <CardTitle className="text-2xl">Message Sent!</CardTitle>
-              <p className="text-muted-foreground">Thank you for contacting us. We'll get back to you within 24 hours.</p>
+              <CardTitle className="text-2xl">Message Ready!</CardTitle>
+              <p className="text-muted-foreground">
+                Your email client has opened with your message pre-filled. Please send it to reach us.
+              </p>
             </CardHeader>
             <CardContent className="pt-0">
               <Button variant="brand" onClick={() => setIsSubmitted(false)} className="w-full mt-6">
@@ -281,8 +255,8 @@ Message: ${formData.message}
                         placeholder="Tell us about your event..."
                       />
                     </div>
-                    <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full">
-                      {isSubmitting ? "Sending..." : "Send Message"}
+                    <Button type="submit" variant="brand" className="w-full">
+                      Open Email Client
                     </Button>
                   </form>
                 </CardContent>

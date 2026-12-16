@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +16,24 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-export default async function AdminDashboardPage() {
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20">
+          <p className="text-sm text-gray-500">Loading dashboard...</p>
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
+  // Marks this component as rendered per request (live data)
+  await connection();
+
   const supabase = await createClient();
 
   // Fetch counts for dashboard stats
@@ -213,4 +232,3 @@ export default async function AdminDashboardPage() {
     </div>
   );
 }
-

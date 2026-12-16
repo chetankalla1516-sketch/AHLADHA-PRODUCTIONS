@@ -24,40 +24,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
-  const supabase = createBrowserSupabaseClient();
+
+  // Created once, so it stays the same object across renders
+  const [supabase] = useState(() => createBrowserSupabaseClient());
 
   const fetchUser = useCallback(async () => {
-    const { data: { user: authUser } } = await supabase.auth.getUser();
-    if (!authUser) {
+    try {
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser();
+
+      if (!authUser) {
+        setUser(null);
+        setCustomer(null);
+        return;
+      }
+
+      const [adminResult, customerResult] = await Promise.all([
+        supabase.from("admin_users").select("*").eq("id", authUser.id).maybeSingle(),
+        supabase.from("customers").select("*").eq("user_id", authUser.id).maybeSingle(),
+      ]);
+
+      if (adminResult.error) {
+        console.error("admin_users fetch error:", adminResult.error);
+      }
+      if (customerResult.error) {
+        console.error("customers fetch error:", customerResult.error);
+      }
+
+      setUser(adminResult.data ?? null);
+      setCustomer(customerResult.data ?? null);
+    } catch (err) {
+      console.error("fetchUser failed:", err);
       setUser(null);
       setCustomer(null);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const { data: adminUser } = await supabase
-      .from("admin_users")
-      .select("*")
-      .eq("id", authUser.id)
-      .single();
-
-    const { data: customerData } = await supabase
-      .from("customers")
-      .select("*")
-      .eq("user_id", authUser.id)
-      .single();
-
-    setUser(adminUser ?? null);
-    setCustomer(customerData ?? null);
-    setLoading(false);
   }, [supabase]);
 
   useEffect(() => {
     fetchUser();
 
-    const { data: subscription } = supabase.auth.onAuthStateChange(async (event: any) => {
+    const { data } = supabase.auth.onAuthStateChange((event: string) => {
       if (event === "SIGNED_IN" || event === "USER_UPDATED") {
-        await fetchUser();
+        // Deferred so we don't call Supabase inside its own auth callback
+        setTimeout(() => {
+          fetchUser();
+        }, 0);
       } else if (event === "SIGNED_OUT") {
         setUser(null);
         setCustomer(null);
@@ -66,13 +80,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
-      subscription.subscription.unsubscribe();
+      data.subscription.unsubscribe();
     };
   }, [fetchUser, supabase]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    // Wait for the admin/customer rows before the caller redirects
+    await fetchUser();
   };
 
   const signOut = async () => {

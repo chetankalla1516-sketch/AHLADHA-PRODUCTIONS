@@ -88,7 +88,7 @@ const packages = [
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
 };
 
 const staggerContainer = {
@@ -101,12 +101,12 @@ const staggerContainer = {
 
 const staggerItem = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
 const cardHover = {
-  rest: { scale: 1, boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" },
-  hover: { scale: 1.02, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" },
+  rest: { scale: 1, boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.05)" },
+  hover: { scale: 1.02, boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.15)" },
 };
 
 export default function Home() {
@@ -115,8 +115,15 @@ export default function Home() {
       {/* Hero Section */}
       <section className="relative h-[90vh] w-full overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-dark via-black to-black opacity-80" />
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1516035069371-29a1b2440342?w=1920&q=80')] bg-cover bg-center" />
+          <Image
+            src="https://images.unsplash.com/photo-1516035069371-29a1b2440342?w=1920&q=80"
+            alt="Hero background"
+            fill
+            sizes="100vw"
+            className="w-full h-full object-cover object-center opacity-60"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-dark/80 via-brand-primary/60 to-black/90" />
         </div>
 
         <div className="relative z-10 px-6 text-center max-w-4xl mx-auto">
@@ -124,27 +131,27 @@ export default function Home() {
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-light text-brand-primary text-sm font-medium mb-6"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-light/50 backdrop-blur text-brand-primary text-xs font-medium uppercase tracking-wider mb-8 border border-brand-primary/30"
           >
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-3 w-3" />
             Premium Photography & Videography
           </motion.div>
           <motion.h1
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="font-display text-5xl md:text-7xl font-bold text-white mb-6 leading-tight"
+            className="font-display text-5xl md:text-7xl font-bold text-white mb-8 leading-tight tracking-tight"
           >
             Capturing Moments,<br />
-            Creating Memories
+            <span className="text-gradient">Creating Memories</span>
           </motion.h1>
           <motion.p
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto"
+            className="text-lg md:text-xl text-text-muted/80 mb-10 max-w-2xl mx-auto leading-relaxed"
           >
-            Ahladha Productions - Your trusted partner for wedding photography, pre-wedding shoots, corporate events, and more in Hyderabad.
+            Ahladha Productions — Your trusted partner for wedding photography, pre-wedding shoots, corporate events, and more in Hyderabad.
           </motion.p>
           <motion.div
             variants={fadeInUp}
@@ -152,12 +159,12 @@ export default function Home() {
             animate="visible"
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Button variant="brand" size="lg" asChild>
+            <Button variant="brand" size="lg" asChild className="px-8">
               <Link href="/booking">
                 Book Your Session <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="lg" asChild className="px-8">
               <Link href="/packages">
                 View Packages
               </Link>
@@ -167,16 +174,20 @@ export default function Home() {
       </section>
 
       {/* Services Section */}
-      <section className="py-20 bg-background">
+      <section className="py-24 bg-background">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="text-center mb-16"
+            className="text-center mb-20"
           >
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-text-primary mb-4">Our Services</h2>
-            <p className="text-text-secondary max-w-2xl mx-auto">
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <span className="w-8 h-0.5 bg-brand-primary" />
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-text-primary">Our Services</h2>
+              <span className="w-8 h-0.5 bg-brand-primary" />
+            </div>
+            <p className="text-text-secondary max-w-2xl mx-auto leading-relaxed">
               From weddings to corporate events, we capture every moment with precision and artistry.
             </p>
           </motion.div>
@@ -185,7 +196,7 @@ export default function Home() {
             variants={staggerContainer}
             initial="hidden"
             animate="visible"
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
+            className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
           >
             {services.map((service) => (
               <motion.div
@@ -194,27 +205,29 @@ export default function Home() {
                 whileHover={cardHover.hover}
                 whileTap={{ scale: 0.98 }}
               >
-                <Card className="group hover:border-brand-primary/50 transition-all duration-300">
-                  <div className="relative h-48 overflow-hidden rounded-lg">
+                <Card className="group hover:border-brand-primary/30 transition-all duration-300">
+                  <div className="relative h-48 overflow-hidden rounded-lg bg-brand-light/30">
                     <Image
                       src={service.image}
                       alt={service.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 768px) 100vw, 25vw"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 left-3">
-                      <Badge variant="brand">{service.category}</Badge>
+                    <div className="absolute top-4 left-4">
+                      <Badge variant="brand" className="text-xs font-medium uppercase tracking-wider">
+                        {service.category}
+                      </Badge>
                     </div>
                   </div>
                   <CardHeader>
-                    <CardTitle>{service.title}</CardTitle>
+                    <CardTitle className="text-lg">{service.title}</CardTitle>
                     <CardDescription>{service.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="pt-0">
                     <Link
                       href={`/services/${service.title.toLowerCase().replace(/\s+/g, "-")}`}
-                      className="flex items-center gap-2 text-sm font-medium text-brand-primary hover:text-brand-dark transition-colors"
+                      className="flex items-center gap-2 text-sm font-medium text-brand-primary hover:text-brand-dark transition-colors duration-300"
                     >
                       Learn more <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -227,16 +240,20 @@ export default function Home() {
       </section>
 
       {/* Packages Preview */}
-      <section className="py-20 bg-brand-dark text-white">
+      <section className="py-24 bg-brand-dark">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="text-center mb-16"
+            className="text-center mb-20"
           >
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Our Packages</h2>
-            <p className="text-brand-light max-w-2xl mx-auto">
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <span className="w-8 h-0.5 bg-brand-secondary" />
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-white">Our Packages</h2>
+              <span className="w-8 h-0.5 bg-brand-secondary" />
+            </div>
+            <p className="text-brand-light max-w-2xl mx-auto leading-relaxed">
               Choose from our carefully designed packages or get a custom quotation.
             </p>
           </motion.div>
@@ -245,7 +262,7 @@ export default function Home() {
             variants={staggerContainer}
             initial="hidden"
             animate="visible"
-            className="grid md:grid-cols-3 gap-8"
+            className="grid md:grid-cols-3 gap-10"
           >
             {packages.map((pkg) => (
               <motion.div
@@ -254,32 +271,37 @@ export default function Home() {
                 whileHover={cardHover.hover}
                 whileTap={{ scale: 0.98 }}
               >
-                <Card className={`bg-white/5 border-white/10 ${pkg.featured ? "border-brand-primary" : ""}`}>
+                <Card className={`border-border/40 ${pkg.featured ? "border-brand-primary shadow-lg shadow-brand-primary/20" : "border-border/20"}`}>
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle>{pkg.name}</CardTitle>
                       {pkg.featured && (
-                        <Badge variant="brand" className="text-xs">Popular</Badge>
+                        <Badge variant="brand" className="text-xs font-medium uppercase tracking-wider px-3 py-1">
+                          Popular
+                        </Badge>
                       )}
                     </div>
-                    <CardDescription>{pkg.description}</CardDescription>
+                    <CardDescription className="text-text-muted/70">{pkg.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <div className="mb-6">
-                      <span className="text-4xl font-bold">{pkg.price}</span>
+                    <div className="mb-8">
+                      <span className="text-4xl font-bold text-text-primary font-display">{pkg.price}</span>
+                      <span className="text-sm text-text-muted/60 font-sans"> per event</span>
                     </div>
-                    <ul className="space-y-3 text-brand-light/90 text-sm">
+                    <ul className="space-y-4 text-text-muted/70 text-sm leading-relaxed">
                       {pkg.features.map((feature, i) => (
-                        <li key={i} className="flex items-center gap-2">
-                          <Heart className="h-4 w-4 text-brand-primary" />
-                          {feature}
+                        <li key={i} className="flex items-start gap-3">
+                          <Heart className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+                          <span>{feature}</span>
                         </li>
                       ))}
                     </ul>
                   </CardContent>
                   <CardFooter>
-                    <Button variant="outline" className="w-full" asChild>
-                      <Link href="/packages">Select Package</Link>
+                    <Button variant={pkg.featured ? "brand" : "outline"} className="w-full" asChild>
+                      <Link href="/packages">
+                        Select Package
+                      </Link>
                     </Button>
                   </CardFooter>
                 </Card>
@@ -290,16 +312,20 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 bg-background">
+      <section className="py-24 bg-background">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="text-center mb-16"
+            className="text-center mb-20"
           >
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-text-primary mb-4">What Our Clients Say</h2>
-            <p className="text-text-secondary max-w-2xl mx-auto">
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <span className="w-8 h-0.5 bg-brand-primary" />
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-text-primary">What Our Clients Say</h2>
+              <span className="w-8 h-0.5 bg-brand-primary" />
+            </div>
+            <p className="text-text-secondary max-w-2xl mx-auto leading-relaxed">
               Hear from couples and clients who trusted us with their special moments.
             </p>
           </motion.div>
@@ -308,7 +334,7 @@ export default function Home() {
             variants={staggerContainer}
             initial="hidden"
             animate="visible"
-            className="grid md:grid-cols-3 gap-8"
+            className="grid md:grid-cols-3 gap-10"
           >
             {testimonials.map((t, i) => (
               <motion.div
@@ -317,32 +343,34 @@ export default function Home() {
                 whileHover={cardHover.hover}
                 whileTap={{ scale: 0.98 }}
               >
-                <Card className="hover:border-brand-primary/50 transition-all">
+                <Card className="hover:border-brand-primary/30 transition-all">
                   <CardContent>
-                    <div className="flex items-center gap-2 mb-4">
+                    <div className="flex items-center gap-2 mb-8">
                       {[1, 2, 3, 4, 5].map((star, idx) => (
                         <span
                           key={idx}
-                          className={`h-4 w-4 ${idx < t.rating ? "text-warning" : "text-muted-foreground"}`}
+                          className={`h-4 w-4 ${idx < t.rating ? "text-brand-secondary" : "text-border/50"}`}
                         >
                           ★
                         </span>
                       ))}
                     </div>
-                    <p className="text-text-secondary mb-6 italic">"{t.content}"</p>
+                    <p className="text-text-secondary mb-8 italic leading-relaxed text-sm md:text-base">
+                      "{t.content}"
+                    </p>
                   </CardContent>
-                  <CardFooter className="flex items-center gap-3">
+                  <CardFooter className="flex items-center gap-4">
                     <Image
                       src={t.image}
                       alt={t.name}
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 rounded-full object-cover"
+                      width={48}
+                      height={48}
+                      className="h-12 w-12 rounded-full object-cover border border-border/30"
                       priority
                     />
                     <div>
-                      <p className="text-sm font-semibold text-text-primary">{t.name}</p>
-                      <p className="text-xs text-text-muted">{t.role}</p>
+                      <p className="text-sm font-semibold text-text-primary font-display">{t.name}</p>
+                      <p className="text-xs text-text-muted uppercase tracking-wider font-medium">{t.role}</p>
                     </div>
                   </CardFooter>
                 </Card>
@@ -353,21 +381,21 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20">
+      <section className="py-24">
         <motion.div
           variants={fadeInUp}
           initial="hidden"
           animate="visible"
           className="mx-auto max-w-7xl px-6"
         >
-          <div className="bg-gradient-to-r from-brand-primary to-brand-secondary rounded-2xl p-8 md:p-12 text-center text-white relative overflow-hidden group">
-            <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://images.unsplash.com/photo-1516035069371-29a1b2440342?w=1920&q=80')] bg-cover bg-center group-hover:scale-110 transition-transform duration-1000" />
+          <div className="relative bg-gradient-to-r from-brand-primary via-brand-secondary to-brand-dark rounded-2xl p-8 md:p-16 text-center overflow-hidden">
+            <div className="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1516035069371-29a1b2440342?w=1920&q=80')] bg-cover bg-center" />
             <div className="relative z-10">
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-6">Ready to book your special day?</h2>
-              <p className="text-brand-light/90 mb-8 max-w-xl mx-auto">
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-6">Ready to book your special day?</h2>
+              <p className="text-brand-light/90 mb-10 max-w-xl mx-auto leading-relaxed">
                 Check availability and get a custom quotation for your event.
               </p>
-              <Button variant="brand" size="lg" asChild>
+              <Button variant="brand" size="lg" asChild className="px-10 py-3">
                 <Link href="/booking">
                   Check Availability <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
@@ -379,4 +407,3 @@ export default function Home() {
     </div>
   );
 }
-

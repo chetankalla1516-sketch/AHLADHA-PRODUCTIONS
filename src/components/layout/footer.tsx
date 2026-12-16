@@ -31,7 +31,7 @@ const footerItemVariants = {
   visible: (i: number) => ({
     opacity: 1,
     x: 0,
-    transition: { delay: i * 0.05, duration: 0.3, },
+    transition: { delay: i * 0.05, duration: 0.3 },
   }),
 };
 
@@ -40,7 +40,7 @@ const socialIconVariants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.05, duration: 0.3, },
+    transition: { delay: i * 0.05, duration: 0.3 },
   }),
 };
 
@@ -51,14 +51,14 @@ export function Footer() {
     <motion.footer
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="border-t border-border bg-background"
+      className="border-t border-border/30 bg-brand-dark"
     >
-      <div className="mx-auto max-w-7xl px-6 py-12">
+      <div className="mx-auto max-w-7xl px-6 py-16">
         <motion.div
           variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}
           initial="hidden"
           animate="visible"
-          className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12"
+          className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16"
         >
           <motion.div
             variants={footerItemVariants}
@@ -67,14 +67,14 @@ export function Footer() {
           >
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="flex items-center gap-2 mb-6"
+              className="flex items-center gap-2.5 mb-8"
             >
-              <Camera className="h-8 w-8 text-brand-primary" />
-              <span className="font-display text-xl font-bold tracking-tight">
+              <Camera className="h-9 w-9 text-brand-secondary" />
+              <span className="font-display text-xl font-bold tracking-tight text-white">
                 Ahladha Productions
               </span>
             </motion.div>
-            <p className="text-sm text-muted-foreground mb-6 max-w-xs">
+            <p className="text-sm text-text-muted mb-8 max-w-xs leading-relaxed">
               Premium photography and videography services capturing your most precious moments with artistic excellence.
             </p>
             <div className="flex gap-4">
@@ -84,9 +84,9 @@ export function Footer() {
                   variants={socialIconVariants}
                   custom={i}
                   href="#"
-                  whileHover={{ y: -2, scale: 1.1 }}
+                  whileHover={{ y: -1, scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
-                  className="text-muted-foreground hover:text-brand-primary transition-colors"
+                  className="text-text-muted hover:text-brand-secondary transition-colors duration-300"
                 >
                   <Send className="h-5 w-5" />
                 </motion.a>
@@ -98,8 +98,10 @@ export function Footer() {
             variants={footerItemVariants}
             custom={1}
           >
-            <h3 className="text-sm font-semibold uppercase tracking-wider mb-6">Company</h3>
-            <ul className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-8">
+              Company
+            </h3>
+            <ul className="space-y-4">
               {footerLinks.company.map((link, i) => (
                 <motion.li
                   key={link.href}
@@ -108,8 +110,8 @@ export function Footer() {
                 >
                   <motion.a
                     href={link.href}
-                    whileHover={{ x: -2 }}
-                    className="text-sm text-muted-foreground hover:text-brand-primary transition-colors"
+                    whileHover={{ x: -1 }}
+                    className="text-sm text-text-muted hover:text-brand-secondary transition-colors duration-300"
                   >
                     {link.label}
                   </motion.a>
@@ -122,8 +124,10 @@ export function Footer() {
             variants={footerItemVariants}
             custom={2}
           >
-            <h3 className="text-sm font-semibold uppercase tracking-wider mb-6">Legal</h3>
-            <ul className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-8">
+              Legal
+            </h3>
+            <ul className="space-y-4">
               {footerLinks.legal.map((link, i) => (
                 <motion.li
                   key={link.href}
@@ -132,8 +136,8 @@ export function Footer() {
                 >
                   <motion.a
                     href={link.href}
-                    whileHover={{ x: -2 }}
-                    className="text-sm text-muted-foreground hover:text-brand-primary transition-colors"
+                    whileHover={{ x: -1 }}
+                    className="text-sm text-text-muted hover:text-brand-secondary transition-colors duration-300"
                   >
                     {link.label}
                   </motion.a>
@@ -146,43 +150,53 @@ export function Footer() {
             variants={footerItemVariants}
             custom={3}
           >
-            <h3 className="text-sm font-semibold uppercase tracking-wider mb-6">Contact</h3>
-            <ul className="space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-8">
+              Contact
+            </h3>
+            <ul className="space-y-5">
               <motion.li
                 key="phone"
-                whileHover={{ x: -2 }}
+                whileHover={{ x: -1 }}
                 className="flex items-start gap-3"
               >
-                <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+                <Phone className="h-4 w-4 text-text-muted shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
-                  <a href="tel:+91XXXXXXXXXX" className="text-sm font-medium hover:text-brand-primary transition-colors">
+                  <p className="text-xs text-text-muted uppercase tracking-wider font-semibold">
+                    Phone
+                  </p>
+                  <a href="tel:+91XXXXXXXXXX" className="text-sm font-medium text-white hover:text-brand-secondary transition-colors duration-300">
                     +91 XXXXX XXXXX
                   </a>
                 </div>
               </motion.li>
               <motion.li
                 key="email"
-                whileHover={{ x: -2 }}
+                whileHover={{ x: -1 }}
                 className="flex items-start gap-3"
               >
-                <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+                <Mail className="h-4 w-4 text-text-muted shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <a href="mailto:hello@ahladhaproductions.com" className="text-sm font-medium hover:text-brand-primary transition-colors">
+                  <p className="text-xs text-text-muted uppercase tracking-wider font-semibold">
+                    Email
+                  </p>
+                  <a href="mailto:hello@ahladhaproductions.com" className="text-sm font-medium text-white hover:text-brand-secondary transition-colors duration-300">
                     hello@ahladhaproductions.com
                   </a>
                 </div>
               </motion.li>
               <motion.li
                 key="location"
-                whileHover={{ x: -2 }}
+                whileHover={{ x: -1 }}
                 className="flex items-start gap-3"
               >
-                <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
+                <MapPin className="h-4 w-4 text-text-muted shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Location</p>
-                  <p className="text-sm font-medium max-w-xs">Hyderabad, Telangana, India</p>
+                  <p className="text-xs text-text-muted uppercase tracking-wider font-semibold">
+                    Location
+                  </p>
+                  <p className="text-sm font-medium max-w-xs text-white">
+                    Hyderabad, Telangana, India
+                  </p>
                 </div>
               </motion.li>
             </ul>
@@ -193,17 +207,17 @@ export function Footer() {
           variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
           initial="hidden"
           animate="visible"
-          className="border-t border-border pt-8"
+          className="border-t border-border/30 pt-8"
         >
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-text-muted">
               © {year} Ahladha Productions. All rights reserved.
             </p>
             <div className="flex gap-6">
-              <motion.a href="/privacy" whileHover={{ x: -2 }} className="text-sm text-muted-foreground hover:text-brand-primary">
+              <motion.a href="/privacy" whileHover={{ x: -1 }} className="text-sm text-text-muted hover:text-brand-secondary transition-colors duration-300">
                 Privacy Policy
               </motion.a>
-              <motion.a href="/terms" whileHover={{ x: -2 }} className="text-sm text-muted-foreground hover:text-brand-primary">
+              <motion.a href="/terms" whileHover={{ x: -1 }} className="text-sm text-text-muted hover:text-brand-secondary transition-colors duration-300">
                 Terms and Conditions
               </motion.a>
             </div>
@@ -213,4 +227,3 @@ export function Footer() {
     </motion.footer>
   );
 }
-

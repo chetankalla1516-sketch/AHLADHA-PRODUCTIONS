@@ -9,7 +9,6 @@ import {
   X,
   Phone,
   MapPin,
-  Clock,
   Camera,
   Send,
 } from "lucide-react";
@@ -18,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About Us" },
+  { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
   { href: "/packages", label: "Packages" },
   { href: "/portfolio", label: "Portfolio" },
@@ -39,7 +38,7 @@ const menuItemVariants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.05, duration: 0.3, },
+    transition: { delay: i * 0.05, duration: 0.3 },
   }),
 };
 
@@ -49,7 +48,7 @@ const mobileMenuVariants = {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: { duration: 0.3, },
+    transition: { duration: 0.3 },
   },
   exit: {
     opacity: 0,
@@ -79,23 +78,23 @@ export function Navbar() {
         exit={{ y: -100 }}
         transition={{ }}
         className={cn(
-          "fixed top-0 z-50 w-full transition-all duration-300",
+          "fixed top-0 z-50 w-full transition-all duration-400",
           isScrolled
-            ? "bg-background/95 backdrop-blur-md border-b border-border/50"
-            : "bg-background/80 backdrop-blur-sm"
+            ? "bg-background/90 backdrop-blur-lg border-b border-border/30"
+            : "bg-background/80 backdrop-blur-md"
         )}
       >
         <div className="w-full px-6 py-4">
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-wrap items-center justify-between">
-              <Link href="/" className="flex items-center gap-2 group">
+              <Link href="/" className="flex items-center gap-2.5 group">
                 <motion.div
-                  whileHover={{ rotate: 5, scale: 1.1 }}
-                  className="h-8 w-8 text-brand-primary transition-transform"
+                  whileHover={{ rotate: 3, scale: 1.1 }}
+                  className="h-9 w-9 text-brand-primary transition-transform duration-300"
                 >
                   <Camera />
                 </motion.div>
-                <span className="font-display text-xl font-bold tracking-tight group-hover:text-brand-primary transition-colors">
+                <span className="font-display text-xl font-bold tracking-tight text-text-primary group-hover:text-brand-primary transition-colors duration-300">
                   Ahladha Productions
                 </span>
               </Link>
@@ -105,22 +104,22 @@ export function Navbar() {
                   <motion.a
                     key={link.href}
                     href={link.href}
-                    whileHover={{ y: -2 }}
+                    whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.95 }}
                     className={cn(
-                      "text-sm font-medium transition-colors",
+                      "text-sm font-medium text-text-muted transition-colors duration-300",
                       pathname === link.href
                         ? "text-brand-primary"
-                        : "text-text-muted hover:text-brand-primary"
+                        : "hover:text-brand-primary"
                     )}
                   >
                     {link.label}
                   </motion.a>
                 ))}
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="sm" asChild className="whitespace-nowrap">
                   <motion.a
                     href="/contact"
-                    whileHover={{ y: -2 }}
+                    whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.95 }}
                     className="flex items-center gap-2"
                   >
@@ -133,7 +132,7 @@ export function Navbar() {
                 <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
                   {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </Button>
-                <Button variant="brand" size="sm" asChild>
+                <Button variant="brand" size="sm" asChild className="px-4 py-2 whitespace-nowrap">
                   <motion.a
                     href="/booking"
                     whileHover={{ scale: 1.05 }}
@@ -154,7 +153,7 @@ export function Navbar() {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm"
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
               onClick={() => setIsOpen(false)}
             />
           )}
@@ -167,9 +166,9 @@ export function Navbar() {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="fixed inset-y-0 right-0 z-50 w-full max-w-md transform bg-background shadow-2xl"
+              className="fixed inset-y-0 right-0 z-50 w-full max-w-md transform bg-background shadow-premium"
             >
-              <div className="flex items-center justify-between p-6 border-b border-border">
+              <div className="flex items-center justify-between p-6 border-b border-border/30">
                 <div className="flex items-center gap-2">
                   <Camera className="h-6 w-6 text-brand-primary" />
                   <span className="font-display text-lg font-bold">Ahladha Productions</span>
@@ -178,7 +177,7 @@ export function Navbar() {
                   <X className="h-5 w-5" />
                 </Button>
               </div>
-              <div className="p-6 space-y-1">
+              <div className="p-6 space-y-2">
                 {navLinks.map((link, idx) => (
                   <motion.a
                     key={link.href}
@@ -187,23 +186,27 @@ export function Navbar() {
                     href={link.href}
                     onClick={() => setIsOpen(false)}
                     className={cn(
-                      "flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-colors hover:bg-accent",
-                      pathname === link.href ? "bg-brand-primary/10 text-brand-primary" : ""
+                      "flex items-center justify-between px-4 py-3.5 text-sm font-medium rounded-xl transition-colors duration-300",
+                      pathname === link.href
+                        ? "bg-brand-primary/10 text-brand-primary"
+                        : "text-text-muted hover:text-brand-primary hover:bg-accent/5"
                     )}
                   >
                     {link.label}
                   </motion.a>
                 ))}
-                <div className="pt-6 border-t border-border">
-                  <p className="text-xs text-muted-foreground mb-4">Follow Us</p>
+                <div className="pt-6 border-t border-border/30">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-4">
+                    Follow Us
+                  </p>
                   <div className="flex gap-4">
                     {socialLinks.map((social, idx) => (
                       <motion.a
                         key={idx}
                         href={social.href}
-                        whileHover={{ y: -2, scale: 1.1 }}
+                        whileHover={{ y: -1, scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        className="text-muted-foreground hover:text-brand-primary transition-colors"
+                        className="text-text-muted hover:text-brand-primary transition-colors duration-300"
                       >
                         {social.icon}
                       </motion.a>
@@ -218,7 +221,7 @@ export function Navbar() {
 
       {/* Floating WhatsApp Button */}
       <motion.div
-        whileHover={{ scale: 1.1, rotate: 5 }}
+        whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         className="fixed bottom-6 right-6 z-50"
       >
@@ -226,7 +229,7 @@ export function Navbar() {
           href="https://wa.me/91XXXXXXXXXX"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-secondary text-white shadow-xl hover:shadow-brand-secondary/50 transition-all"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-secondary text-white shadow-lg hover:shadow-brand-secondary/40 transition-all duration-300"
         >
           <Send className="h-6 w-6" />
         </a>
@@ -234,4 +237,3 @@ export function Navbar() {
     </>
   );
 }
-

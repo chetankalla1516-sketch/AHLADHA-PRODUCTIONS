@@ -46,7 +46,7 @@ const services = [
   {
     title: "Corporate Branding",
     description: "Professional imagery that elevates your brand identity.",
-    icon: <Palette className="h-5 w-5" />,
+    icon: <Star className="h-5 w-5" />,
     gradient: "from-blue-500 to-blue-700",
   },
 ];
@@ -151,8 +151,9 @@ export default function Home() {
                 <Image
                   src="https://images.unsplash.com/photo-1519741497674-611481863152?w=1200&q=80"
                   alt="Product preview"
-                  className="w-full h-[400px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  fill
                   sizes="(max-width: 768px) 100vw, 800px"
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-card/90 to-transparent">
                   <div className="flex items-center justify-between">

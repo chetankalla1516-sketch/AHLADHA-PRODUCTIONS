@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { Camera, Filter, Search, Users, Video } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const categories = [
   { value: "all", label: "All" },
@@ -68,6 +70,29 @@ const projects = [
   },
 ];
 
+const fadeInUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, } },
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
+  },
+};
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, } },
+};
+
+const cardHover = {
+  rest: { scale: 1, boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" },
+  hover: { scale: 1.02, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" },
+};
+
 export default function PortfolioPage() {
   const [activeCategory, setActiveCategory] = useState("all");
 
@@ -80,29 +105,56 @@ export default function PortfolioPage() {
     <div className="min-h-screen bg-background">
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="text-center mb-16">
+          <motion.div
+            variants={fadeInUp}
+            initial="hidden"
+            animate="visible"
+            className="text-center mb-16"
+          >
             <h1 className="font-display text-4xl md:text-5xl font-bold text-text-primary mb-4">Our Portfolio</h1>
             <p className="text-text-secondary text-lg max-w-2xl mx-auto">
               A curated collection of our finest work across weddings, events, and portraits.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="flex flex-wrap justify-center gap-2 mb-12">
+          <motion.div
+            variants={fadeInUp}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-wrap justify-center gap-2 mb-12"
+          >
             {categories.map((cat) => (
-              <Button
+              <motion.button
                 key={cat.value}
-                variant={activeCategory === cat.value ? "brand" : "outline"}
-                size="sm"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setActiveCategory(cat.value)}
+                className={cn(
+                  "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200",
+                  activeCategory === cat.value
+                    ? "bg-brand-primary text-white"
+                    : "border border-input bg-background text-text-primary hover:bg-accent"
+                )}
               >
                 {cat.label}
-              </Button>
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="grid md:grid-cols-3 gap-6"
+          >
             {filteredProjects.map((project) => (
-              <div key={project.id} className="group relative overflow-hidden rounded-xl cursor-pointer">
+              <motion.div
+                key={project.id}
+                variants={staggerItem}
+                whileHover={cardHover.hover}
+                whileTap={{ scale: 0.98 }}
+                className="group relative overflow-hidden rounded-xl cursor-pointer"
+              >
                 <Image
                   src={project.image}
                   alt={project.title}
@@ -120,9 +172,9 @@ export default function PortfolioPage() {
                     </Badge>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>

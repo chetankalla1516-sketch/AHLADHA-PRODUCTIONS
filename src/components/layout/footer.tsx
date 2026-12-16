@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import * as React from "react";
 import Link from "next/link";
 import { Phone, MapPin, Mail, Camera, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,79 +26,133 @@ const footerLinks = {
   ],
 };
 
-export function Footer() {
-  const [year, setYear] = useState<number | null>(null);
+const footerItemVariants = {
+  hidden: { opacity: 0, x: -10 },
+  visible: (i: number) => ({
+    opacity: 1,
+    x: 0,
+    transition: { delay: i * 0.05, duration: 0.3, },
+  }),
+};
 
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+const socialIconVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.05, duration: 0.3, },
+  }),
+};
+
+export function Footer() {
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-background">
+    <motion.footer
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="border-t border-border bg-background"
+    >
       <div className="mx-auto max-w-7xl px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          <div className="col-span-1 md:col-span-1">
-            <div className="flex items-center gap-2 mb-6">
+        <motion.div
+          variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12"
+        >
+          <motion.div
+            variants={footerItemVariants}
+            custom={0}
+            className="col-span-1 md:col-span-1"
+          >
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-2 mb-6"
+            >
               <Camera className="h-8 w-8 text-brand-primary" />
               <span className="font-display text-xl font-bold tracking-tight">
                 Ahladha Productions
               </span>
-            </div>
+            </motion.div>
             <p className="text-sm text-muted-foreground mb-6 max-w-xs">
               Premium photography and videography services capturing your most precious moments with artistic excellence.
             </p>
             <div className="flex gap-4">
-              <a href="#" className="text-muted-foreground hover:text-brand-primary transition-colors">
-                <Send className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-brand-primary transition-colors">
-                <Send className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-brand-primary transition-colors">
-                <Send className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-brand-primary transition-colors">
-                <Send className="h-5 w-5" />
-              </a>
+              {[1, 2, 3, 4].map((i) => (
+                <motion.a
+                  key={i}
+                  variants={socialIconVariants}
+                  custom={i}
+                  href="#"
+                  whileHover={{ y: -2, scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="text-muted-foreground hover:text-brand-primary transition-colors"
+                >
+                  <Send className="h-5 w-5" />
+                </motion.a>
+              ))}
             </div>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div
+            variants={footerItemVariants}
+            custom={1}
+          >
             <h3 className="text-sm font-semibold uppercase tracking-wider mb-6">Company</h3>
             <ul className="space-y-3">
-              {footerLinks.company.map((link) => (
-                <li key={link.href}>
-                  <Link
+              {footerLinks.company.map((link, i) => (
+                <motion.li
+                  key={link.href}
+                  variants={footerItemVariants}
+                  custom={i + 5}
+                >
+                  <motion.a
                     href={link.href}
+                    whileHover={{ x: -2 }}
                     className="text-sm text-muted-foreground hover:text-brand-primary transition-colors"
                   >
                     {link.label}
-                  </Link>
-                </li>
+                  </motion.a>
+                </motion.li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div
+            variants={footerItemVariants}
+            custom={2}
+          >
             <h3 className="text-sm font-semibold uppercase tracking-wider mb-6">Legal</h3>
             <ul className="space-y-3">
-              {footerLinks.legal.map((link) => (
-                <li key={link.href}>
-                  <Link
+              {footerLinks.legal.map((link, i) => (
+                <motion.li
+                  key={link.href}
+                  variants={footerItemVariants}
+                  custom={i + 10}
+                >
+                  <motion.a
                     href={link.href}
+                    whileHover={{ x: -2 }}
                     className="text-sm text-muted-foreground hover:text-brand-primary transition-colors"
                   >
                     {link.label}
-                  </Link>
-                </li>
+                  </motion.a>
+                </motion.li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div
+            variants={footerItemVariants}
+            custom={3}
+          >
             <h3 className="text-sm font-semibold uppercase tracking-wider mb-6">Contact</h3>
             <ul className="space-y-4">
-              <li className="flex items-start gap-3">
+              <motion.li
+                key="phone"
+                whileHover={{ x: -2 }}
+                className="flex items-start gap-3"
+              >
                 <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
                 <div>
                   <p className="text-sm text-muted-foreground">Phone</p>
@@ -105,8 +160,12 @@ export function Footer() {
                     +91 XXXXX XXXXX
                   </a>
                 </div>
-              </li>
-              <li className="flex items-start gap-3">
+              </motion.li>
+              <motion.li
+                key="email"
+                whileHover={{ x: -2 }}
+                className="flex items-start gap-3"
+              >
                 <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
                 <div>
                   <p className="text-sm text-muted-foreground">Email</p>
@@ -114,34 +173,44 @@ export function Footer() {
                     hello@ahladhaproductions.com
                   </a>
                 </div>
-              </li>
-              <li className="flex items-start gap-3">
+              </motion.li>
+              <motion.li
+                key="location"
+                whileHover={{ x: -2 }}
+                className="flex items-start gap-3"
+              >
                 <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
                 <div>
                   <p className="text-sm text-muted-foreground">Location</p>
                   <p className="text-sm font-medium max-w-xs">Hyderabad, Telangana, India</p>
                 </div>
-              </li>
+              </motion.li>
             </ul>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        <div className="border-t border-border pt-8">
+        <motion.div
+          variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
+          initial="hidden"
+          animate="visible"
+          className="border-t border-border pt-8"
+        >
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              © {year ?? ""} Ahladha Productions. All rights reserved.
+              © {year} Ahladha Productions. All rights reserved.
             </p>
             <div className="flex gap-6">
-              <Link href="/privacy" className="text-sm text-muted-foreground hover:text-brand-primary">
+              <motion.a href="/privacy" whileHover={{ x: -2 }} className="text-sm text-muted-foreground hover:text-brand-primary">
                 Privacy Policy
-              </Link>
-              <Link href="/terms" className="text-sm text-muted-foreground hover:text-brand-primary">
+              </motion.a>
+              <motion.a href="/terms" whileHover={{ x: -2 }} className="text-sm text-muted-foreground hover:text-brand-primary">
                 Terms and Conditions
-              </Link>
+              </motion.a>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }
+

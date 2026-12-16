@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { HelpCircle, ChevronDown, Calendar, Camera, Users } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,20 @@ const faqs = [
   },
 ];
 
+const faqItemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.05, duration: 0.3, },
+  }),
+};
+
+const chevronVariants = {
+  closed: { rotate: 0 },
+  open: { rotate: 180 },
+};
+
 export default function FAQPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -47,39 +62,76 @@ export default function FAQPage() {
     <div className="min-h-screen bg-background">
       <section className="py-20">
         <div className="mx-auto max-w-3xl px-6">
-          <div className="text-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-16"
+          >
             <h1 className="font-display text-4xl md:text-5xl font-bold text-text-primary mb-4">Frequently Asked Questions</h1>
             <p className="text-text-secondary text-lg">
               Everything you need to know about booking Ahladha Productions.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="space-y-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="space-y-4"
+          >
             {faqs.map((faq, index) => (
-              <Card key={index} className="hover:border-brand-primary/50 transition-all">
-                <CardHeader className="flex items-center justify-between p-4 cursor-pointer bg-accent/50 rounded-lg" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                  <span className="text-text-primary font-medium">{faq.question}</span>
-                  <ChevronDown className={`h-5 w-5 transition-transform ${openIndex === index ? "rotate-180" : ""}`} />
-                </CardHeader>
-                {openIndex === index && (
-                  <CardContent className="pt-0 pb-4">
-                    <p className="text-text-secondary">{faq.answer}</p>
-                  </CardContent>
-                )}
-              </Card>
+              <motion.div
+                key={index}
+                variants={faqItemVariants}
+                custom={index}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Card className="hover:border-brand-primary/50 transition-all">
+                  <CardHeader
+                    className="flex items-center justify-between p-4 cursor-pointer bg-accent/50 rounded-lg"
+                    onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                  >
+                    <span className="text-text-primary font-medium">{faq.question}</span>
+                    <motion.span
+                      variants={chevronVariants}
+                      animate={openIndex === index ? "open" : "closed"}
+                      transition={{ }}
+                      className="ml-1"
+                    >
+                      <ChevronDown className="h-5 w-5 transition-transform" />
+                    </motion.span>
+                  </CardHeader>
+                  {openIndex === index && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="CardContent pt-0 pb-4"
+                    >
+                      <p className="text-text-secondary">{faq.answer}</p>
+                    </motion.div>
+                  )}
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
-          <div className="mt-16 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-16 text-center"
+          >
             <p className="text-text-secondary mb-6">
               Still have questions? We're here to help.
             </p>
             <Button variant="brand" asChild>
               <a href="/contact">Contact Us</a>
             </Button>
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>
   );
 }
+

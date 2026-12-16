@@ -1,10 +1,24 @@
+"use client";
+
+import { motion } from "framer-motion";
+
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background">
       <section className="py-20">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="font-display text-4xl font-bold text-text-primary mb-8">Privacy Policy</h1>
-          <div className="prose prose-lg text-text-secondary">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8"
+          >
+            <h1 className="font-display text-4xl font-bold text-text-primary mb-8">Privacy Policy</h1>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="prose prose-lg text-text-secondary"
+          >
             <h2>Introduction</h2>
             <p>
               Ahladha Productions ("we," "us," or "our") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services.
@@ -39,9 +53,10 @@ export default function PrivacyPage() {
             <p>
               If you have questions about this Privacy Policy, please contact us at hello@ahladhaproductions.com.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>
   );
 }
+

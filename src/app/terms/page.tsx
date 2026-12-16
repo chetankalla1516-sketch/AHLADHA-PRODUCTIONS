@@ -1,10 +1,24 @@
+"use client";
+
+import { motion } from "framer-motion";
+
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-background">
       <section className="py-20">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="font-display text-4xl font-bold text-text-primary mb-8">Terms and Conditions</h1>
-          <div className="prose prose-lg text-text-secondary">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8"
+          >
+            <h1 className="font-display text-4xl font-bold text-text-primary mb-8">Terms and Conditions</h1>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="prose prose-lg text-text-secondary"
+          >
             <h2>Acceptance of Terms</h2>
             <p>
               By accessing and using the Ahladha Productions website and services, you agree to be bound by these Terms and Conditions.
@@ -17,7 +31,7 @@ export default function TermsPage() {
 
             <h2>Bookings and Payments</h2>
             <p>
-              A booking advance is required to confirm your event date. The remaining balance is due before or on the event date. Payment methods include bank transfer, UPI, and online payment via Razorpay.
+              A booking advance is required to confirm your event date. The remaining balance is due before or on the event date. Payment methods include bank transfer, UPI, and manual payment recording.
             </p>
 
             <h2>Cancellation Policy</h2>
@@ -49,9 +63,10 @@ export default function TermsPage() {
             <p>
               For questions about these Terms, contact us at hello@ahladhaproductions.com.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>
   );
 }
+

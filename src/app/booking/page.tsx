@@ -201,7 +201,7 @@ export default function BookingPage() {
                             <SelectTrigger>
                               <SelectValue placeholder="Select a service" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="z-50 bg-card border border-border/50 p-2 shadow-card-hover">
                               {services.map((s) => (
                                 <SelectItem key={s.value} value={s.value}>
                                   {s.label}
@@ -220,7 +220,7 @@ export default function BookingPage() {
                             <SelectTrigger>
                               <SelectValue placeholder="Select a package" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="z-50 bg-card border border-border/50 p-2 shadow-card-hover">
                               {packages.map((p) => (
                                 <SelectItem key={p.value} value={p.value}>
                                   {p.label}

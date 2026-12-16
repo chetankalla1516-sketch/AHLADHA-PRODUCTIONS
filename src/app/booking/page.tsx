@@ -2,13 +2,14 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { Camera, Calendar, MapPin, Clock, Phone, Mail, ArrowRight } from "lucide-react";
+import { Camera, Calendar, MapPin, Clock, Phone, Mail, ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const services = [
   { value: "wedding-photography", label: "Wedding Photography" },
@@ -35,7 +36,7 @@ const packages = [
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
 const cardHover = {
@@ -45,6 +46,8 @@ const cardHover = {
 
 export default function BookingPage() {
   const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [formData, setFormData] = useState({
     service: "",
     package: "",
@@ -66,6 +69,95 @@ export default function BookingPage() {
     exit: { opacity: 0, x: -20 },
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.customerName || !formData.customerEmail || !formData.customerPhone || !formData.service || !formData.package) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const supabase = createBrowserSupabaseClient();
+
+      // Get or create customer
+      const { data: authUser } = await supabase.auth.getUser();
+      let customerId = null;
+
+      if (authUser?.user) {
+        const { data: customer } = await (supabase as any)
+          .from("customers")
+          .select("id")
+          .eq("user_id", authUser.user.id)
+          .maybeSingle();
+        customerId = customer?.id || null;
+      }
+
+      if (!customerId) {
+        const { data: newCustomer, error: custError } = await (supabase as any)
+          .from("customers")
+          .insert({
+            name: formData.customerName,
+            email: formData.customerEmail,
+            phone: formData.customerPhone,
+            user_id: authUser?.user?.id || null,
+          })
+          .select("id")
+          .single();
+        if (custError) throw custError;
+        customerId = newCustomer.id;
+      }
+
+      // Create booking
+      const { error: bookingError } = await (supabase as any).from("bookings").insert({
+        customer_id: customerId,
+        service_id: null,
+        package_id: null,
+        event_date: formData.eventDate || null,
+        event_time: formData.eventTime || null,
+        event_location: formData.eventLocation || null,
+        event_details: formData.eventDetails || null,
+        status: "enquiry",
+        payment_status: "pending",
+        advance_amount: 0,
+        total_amount: 0,
+        remaining_balance: 0,
+      });
+
+      if (bookingError) throw bookingError;
+
+      setSubmitting(false);
+      setSubmitSuccess(true);
+    } catch (err) {
+      setSubmitting(false);
+      alert("Failed to submit enquiry. Please try again.");
+      console.error(err);
+    }
+  };
+
+  if (submitSuccess) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center px-6"
+        >
+          <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-6">
+            <Check className="h-8 w-8 text-emerald-500" />
+          </div>
+          <h1 className="font-display text-3xl font-bold text-text-primary mb-4">Enquiry Submitted!</h1>
+          <p className="text-text-secondary mb-8 max-w-sm mx-auto">
+            Thank you for your booking enquiry. We'll review your details and get back to you shortly with availability and pricing.
+          </p>
+          <Button variant="brand" onClick={() => { setSubmitSuccess(false); setStep(1); setFormData({ service: "", package: "", eventDate: "", eventTime: "", eventLocation: "", eventDetails: "", customerName: "", customerEmail: "", customerPhone: "" }); }} className="w-auto">
+            Submit Another <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <section className="py-20">
@@ -83,164 +175,180 @@ export default function BookingPage() {
           </motion.div>
 
           <div className="max-w-2xl mx-auto">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={step}
-                variants={stepVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={{ duration: 0.3 }}
-              >
-                {step === 1 && (
-                  <Card className="animate-fade-in">
-                    <CardHeader>
-                      <CardTitle>Step 1: Select Service & Package</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div>
-                        <Label>Service</Label>
-                        <Select
-                          value={formData.service}
-                          onValueChange={(value) => setFormData({ ...formData, service: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a service" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {services.map((s) => (
-                              <SelectItem key={s.value} value={s.value}>
-                                {s.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label>Package</Label>
-                        <Select
-                          value={formData.package}
-                          onValueChange={(value) => setFormData({ ...formData, package: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a package" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {packages.map((p) => (
-                              <SelectItem key={p.value} value={p.value}>
-                                {p.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </CardContent>
-                    <CardFooter>
-                      <Button onClick={nextStep} className="w-full">
-                        Continue <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                )}
+            <form onSubmit={handleSubmit}>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={step}
+                  variants={stepVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  transition={{ duration: 0.3 }}
+                >
+                  {step === 1 && (
+                    <Card className="animate-fade-in">
+                      <CardHeader>
+                        <CardTitle>Step 1: Select Service & Package</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <div>
+                          <Label>Service</Label>
+                          <Select
+                            required
+                            value={formData.service}
+                            onValueChange={(value) => setFormData({ ...formData, service: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a service" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {services.map((s) => (
+                                <SelectItem key={s.value} value={s.value}>
+                                  {s.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>Package</Label>
+                          <Select
+                            required
+                            value={formData.package}
+                            onValueChange={(value) => setFormData({ ...formData, package: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a package" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {packages.map((p) => (
+                                <SelectItem key={p.value} value={p.value}>
+                                  {p.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </CardContent>
+                      <CardFooter>
+                        <Button type="button" onClick={nextStep} className="w-full" disabled={submitting}>
+                          Continue <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  )}
 
-                {step === 2 && (
-                  <Card className="animate-slide-up">
-                    <CardHeader>
-                      <CardTitle>Step 2: Event Details</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div className="grid md:grid-cols-2 gap-6">
+                  {step === 2 && (
+                    <Card className="animate-slide-up">
+                      <CardHeader>
+                        <CardTitle>Step 2: Event Details</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <div className="grid md:grid-cols-2 gap-6">
+                          <div>
+                            <Label>Event Date</Label>
+                            <Input
+                              required
+                              type="date"
+                              value={formData.eventDate}
+                              onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
+                              min={new Date().toISOString().split("T")[0]}
+                            />
+                          </div>
+                          <div>
+                            <Label>Event Time</Label>
+                            <Input
+                              required
+                              type="time"
+                              value={formData.eventTime}
+                              onChange={(e) => setFormData({ ...formData, eventTime: e.target.value })}
+                            />
+                          </div>
+                        </div>
                         <div>
-                          <Label>Event Date</Label>
+                          <Label>Event Location</Label>
                           <Input
-                            type="date"
-                            value={formData.eventDate}
-                            onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
-                            min={new Date().toISOString().split("T")[0]}
+                            required
+                            placeholder="Venue name, city, address"
+                            value={formData.eventLocation}
+                            onChange={(e) => setFormData({ ...formData, eventLocation: e.target.value })}
                           />
                         </div>
                         <div>
-                          <Label>Event Time</Label>
-                          <Input
-                            type="time"
-                            value={formData.eventTime}
-                            onChange={(e) => setFormData({ ...formData, eventTime: e.target.value })}
+                          <Label>Event Details</Label>
+                          <Textarea
+                            placeholder="Any special requirements or details about your event"
+                            value={formData.eventDetails}
+                            onChange={(e) => setFormData({ ...formData, eventDetails: e.target.value })}
                           />
                         </div>
-                      </div>
-                      <div>
-                        <Label>Event Location</Label>
-                        <Input
-                          placeholder="Venue name, city, address"
-                          value={formData.eventLocation}
-                          onChange={(e) => setFormData({ ...formData, eventLocation: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label>Event Details</Label>
-                        <Textarea
-                          placeholder="Any special requirements or details about your event"
-                          value={formData.eventDetails}
-                          onChange={(e) => setFormData({ ...formData, eventDetails: e.target.value })}
-                        />
-                      </div>
-                    </CardContent>
-                    <CardFooter className="flex justify-between">
-                      <Button variant="outline" onClick={prevStep}>
-                        Back
-                      </Button>
-                      <Button onClick={nextStep} className="w-auto">
-                        Continue <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                )}
+                      </CardContent>
+                      <CardFooter className="flex justify-between">
+                        <Button variant="outline" type="button" onClick={prevStep}>
+                          Back
+                        </Button>
+                        <Button type="button" onClick={nextStep} className="w-auto" disabled={submitting}>
+                          Continue <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  )}
 
-                {step === 3 && (
-                  <Card className="animate-slide-up">
-                    <CardHeader>
-                      <CardTitle>Step 3: Your Details</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div className="grid md:grid-cols-2 gap-6">
-                        <div>
-                          <Label>Full Name</Label>
-                          <Input
-                            value={formData.customerName}
-                            onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                          />
+                  {step === 3 && (
+                    <Card className="animate-slide-up">
+                      <CardHeader>
+                        <CardTitle>Step 3: Your Details</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <div className="grid md:grid-cols-2 gap-6">
+                          <div>
+                            <Label>Full Name</Label>
+                            <Input
+                              required
+                              value={formData.customerName}
+                              onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                            />
+                          </div>
+                          <div>
+                            <Label>Email Address</Label>
+                            <Input
+                              required
+                              type="email"
+                              value={formData.customerEmail}
+                              onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
+                            />
+                          </div>
                         </div>
                         <div>
-                          <Label>Email Address</Label>
+                          <Label>Phone Number</Label>
                           <Input
-                            type="email"
-                            value={formData.customerEmail}
-                            onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
+                            required
+                            type="tel"
+                            placeholder="+91 XXXXX XXXXX"
+                            value={formData.customerPhone}
+                            onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
                           />
                         </div>
-                      </div>
-                      <div>
-                        <Label>Phone Number</Label>
-                        <Input
-                          type="tel"
-                          placeholder="+91 XXXXX XXXXX"
-                          value={formData.customerPhone}
-                          onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                        />
-                      </div>
-                    </CardContent>
-                    <CardFooter className="flex justify-between">
-                      <Button variant="outline" onClick={prevStep}>
-                        Back
-                      </Button>
-                      <Button variant="brand" onClick={() => alert("Booking enquiry submitted! We'll contact you shortly.")} className="w-auto">
-                        Submit Enquiry <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                )}
-              </motion.div>
-            </AnimatePresence>
+                      </CardContent>
+                      <CardFooter className="flex justify-between">
+                        <Button variant="outline" type="button" onClick={prevStep}>
+                          Back
+                        </Button>
+                        <Button
+                          variant="brand"
+                          type="submit"
+                          className="w-auto"
+                          disabled={submitting}
+                        >
+                          {submitting ? "Submitting..." : "Submit Enquiry"}
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </form>
           </div>
         </div>
       </section>
@@ -334,4 +442,3 @@ export default function BookingPage() {
     </div>
   );
 }
-

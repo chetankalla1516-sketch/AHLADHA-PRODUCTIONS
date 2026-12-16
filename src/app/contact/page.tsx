@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
 const staggerContainer = {
@@ -24,7 +24,7 @@ const staggerContainer = {
 
 const staggerItem = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
 const cardHover = {
@@ -62,13 +62,46 @@ const contactItems = [
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    service: "",
+    message: "",
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsSubmitted(true);
-    setIsSubmitting(false);
+
+    try {
+      const res = await fetch("/api/notifications/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: "hello@ahladhaproductions.com",
+          subject: `New Contact Form Submission from ${formData.name}`,
+          text: `
+Name: ${formData.name}
+Email: ${formData.email}
+Phone: ${formData.phone}
+Service of Interest: ${formData.service || "Not specified"}
+Message: ${formData.message}
+          `,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to send message");
+      }
+
+      setIsSubmitted(true);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to send message. Please try again or email us directly at hello@ahladhaproductions.com");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSubmitted) {
@@ -194,31 +227,59 @@ export default function ContactPage() {
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
                         <Label>Full Name</Label>
-                        <Input placeholder="John Doe" required />
+                        <Input
+                          required
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          placeholder="John Doe"
+                        />
                       </div>
                       <div>
                         <Label>Email Address</Label>
-                        <Input type="email" placeholder="john@example.com" required />
+                        <Input
+                          required
+                          type="email"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          placeholder="john@example.com"
+                        />
                       </div>
                     </div>
                     <div>
                       <Label>Phone Number</Label>
-                      <Input type="tel" placeholder="+91 XXXXX XXXXX" required />
+                      <Input
+                        required
+                        type="tel"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        placeholder="+91 XXXXX XXXXX"
+                      />
                     </div>
                     <div>
                       <Label>Service of Interest</Label>
-                      <select className="w-full p-2 border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-brand-primary">
-                        <option>Wedding Photography</option>
-                        <option>Wedding Videography</option>
-                        <option>Pre-Wedding Shoot</option>
-                        <option>Corporate Photography</option>
-                        <option>Product Photography</option>
-                        <option>Other</option>
+                      <select
+                        required
+                        value={formData.service}
+                        onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                        className="w-full p-2 border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                      >
+                        <option value="">Select a service</option>
+                        <option value="Wedding Photography">Wedding Photography</option>
+                        <option value="Wedding Videography">Wedding Videography</option>
+                        <option value="Pre-Wedding Shoot">Pre-Wedding Shoot</option>
+                        <option value="Corporate Photography">Corporate Photography</option>
+                        <option value="Product Photography">Product Photography</option>
+                        <option value="Other">Other</option>
                       </select>
                     </div>
                     <div>
                       <Label>Message</Label>
-                      <Textarea placeholder="Tell us about your event..." required />
+                      <Textarea
+                        required
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        placeholder="Tell us about your event..."
+                      />
                     </div>
                     <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full">
                       {isSubmitting ? "Sending..." : "Send Message"}
@@ -233,4 +294,3 @@ export default function ContactPage() {
     </div>
   );
 }
-
